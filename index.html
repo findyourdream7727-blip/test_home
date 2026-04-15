@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sinina의 디미고 입시 가이더</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --orange:       #F97316;
+      --orange-dark:  #EA6004;
+      --orange-light: #FFF7ED;
+      --orange-mid:   #FFEDD5;
+      --text-dark:    #1C1917;
+      --text-mid:     #44403C;
+      --text-light:   #A8A29E;
+      --white:        #FFFFFF;
+      --border:       #E7E5E4;
+      --shadow-sm:    0 2px 8px rgba(249,115,22,.12);
+      --shadow-md:    0 8px 32px rgba(249,115,22,.18);
+      --radius:       16px;
+      --nav-h:        72px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      color: var(--text-dark);
+      background: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1);
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+    .reveal-delay-1 { transition-delay: .1s; }
+    .reveal-delay-2 { transition-delay: .2s; }
+    .reveal-delay-3 { transition-delay: .3s; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      height: var(--nav-h);
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center;
+      transition: box-shadow .3s;
+    }
+    nav.scrolled { box-shadow: 0 2px 20px rgba(0,0,0,.08); }
+
+    .nav-inner {
+      max-width: 1100px; margin: 0 auto; width: 100%;
+      padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .logo {
+      font-size: 1.15rem; font-weight: 700; color: var(--orange);
+      letter-spacing: -.5px; text-decoration: none;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .logo-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--orange); display: inline-block;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { transform: scale(1); opacity: 1; }
+      50%      { transform: scale(1.5); opacity: .6; }
+    }
+
+    .nav-links { display: flex; gap: 4px; list-style: none; }
+    .nav-links a {
+      text-decoration: none; font-size: .9rem; font-weight: 500;
+      color: var(--text-mid); padding: 8px 14px; border-radius: 8px;
+      transition: background .2s, color .2s;
+    }
+    .nav-links a:hover { background: var(--orange-light); color: var(--orange); }
+
+    .nav-cta {
+      background: var(--orange) !important;
+      color: var(--white) !important;
+      border-radius: 999px !important;
+      padding: 8px 20px !important;
+    }
+    .nav-cta:hover { background: var(--orange-dark) !important; }
+
+    /* hamburger */
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      cursor: pointer; padding: 8px; border: none; background: none;
+    }
+    .hamburger span {
+      width: 24px; height: 2px; background: var(--text-dark);
+      border-radius: 2px; transition: .3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px,5px); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px,-5px); }
+
+    .mobile-menu {
+      display: none; position: fixed; top: var(--nav-h); left: 0; right: 0;
+      background: var(--white); border-bottom: 1px solid var(--border);
+      padding: 16px 24px 24px; z-index: 999;
+      flex-direction: column; gap: 4px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.08);
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      text-decoration: none; font-size: 1rem; font-weight: 500;
+      color: var(--text-mid); padding: 12px 16px; border-radius: 10px;
+      transition: background .2s, color .2s;
+    }
+    .mobile-menu a:hover, .mobile-menu a:last-child { background: var(--orange-light); color: var(--orange); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      background: linear-gradient(135deg, var(--orange-light) 0%, #fff 55%, var(--orange-mid) 100%);
+      padding: calc(var(--nav-h) + 60px) 24px 80px;
+      position: relative; overflow: hidden;
+    }
+
+    .hero-bg-circle {
+      position: absolute; border-radius: 50%;
+      background: radial-gradient(circle, rgba(249,115,22,.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-bg-circle.c1 { width: 600px; height: 600px; top: -200px; right: -100px; }
+    .hero-bg-circle.c2 { width: 400px; height: 400px; bottom: -100px; left: -50px; }
+
+    .hero-inner {
+      max-width: 1100px; margin: 0 auto; width: 100%;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--orange-mid); color: var(--orange-dark);
+      font-size: .8rem; font-weight: 600; padding: 6px 14px;
+      border-radius: 999px; margin-bottom: 20px;
+      border: 1px solid rgba(249,115,22,.25);
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 900; line-height: 1.2;
+      letter-spacing: -1.5px; color: var(--text-dark);
+      margin-bottom: 10px;
+    }
+    .hero-title span { color: var(--orange); }
+
+    .hero-sub {
+      font-size: clamp(1.1rem, 2vw, 1.4rem);
+      font-weight: 500; color: var(--text-mid);
+      margin-bottom: 32px; line-height: 1.6;
+    }
+
+    .hero-buttons { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--orange); color: var(--white);
+      font-size: .95rem; font-weight: 700; padding: 14px 28px;
+      border-radius: 999px; text-decoration: none;
+      box-shadow: var(--shadow-md);
+      transition: background .2s, transform .2s, box-shadow .2s;
+    }
+    .btn-primary:hover {
+      background: var(--orange-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(249,115,22,.3);
+    }
+
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--white); color: var(--orange);
+      font-size: .95rem; font-weight: 700; padding: 14px 28px;
+      border-radius: 999px; text-decoration: none;
+      border: 2px solid var(--orange);
+      transition: background .2s, transform .2s;
+    }
+    .btn-secondary:hover { background: var(--orange-light); transform: translateY(-2px); }
+
+    .hero-image-wrap {
+      display: flex; justify-content: center; align-items: center;
+    }
+    .hero-placeholder {
+      width: 100%; max-width: 420px; aspect-ratio: 4/3;
+      background: linear-gradient(135deg, var(--orange-mid), var(--orange-light));
+      border-radius: 24px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 16px;
+      border: 2px dashed rgba(249,115,22,.3);
+      box-shadow: var(--shadow-md);
+    }
+    .hero-placeholder svg { width: 64px; height: 64px; opacity: .4; }
+    .hero-placeholder p { font-size: .85rem; color: var(--text-light); font-weight: 500; }
+
+    /* ── STRENGTHS ── */
+    #strengths {
+      padding: 100px 24px;
+      background: var(--white);
+    }
+
+    .section-header { text-align: center; margin-bottom: 64px; }
+    .section-label {
+      display: inline-block;
+      font-size: .78rem; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--orange);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 900; letter-spacing: -1px; color: var(--text-dark);
+      line-height: 1.25; margin-bottom: 14px;
+    }
+    .section-desc { font-size: 1rem; color: var(--text-mid); line-height: 1.8; }
+
+    .cards-grid {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 28px;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px 28px;
+      transition: transform .3s, box-shadow .3s, border-color .3s;
+      position: relative; overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--orange), #FDBA74);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .4s;
+    }
+    .card:hover { transform: translateY(-8px); box-shadow: var(--shadow-md); border-color: var(--orange-mid); }
+    .card:hover::before { transform: scaleX(1); }
+
+    .card-icon {
+      width: 56px; height: 56px; border-radius: 14px;
+      background: var(--orange-light); display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px; font-size: 1.6rem;
+    }
+    .card-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 12px; }
+    .card-desc { font-size: .9rem; color: var(--text-mid); line-height: 1.8; }
+
+    /* ── INSTRUCTOR ── */
+    #instructor {
+      padding: 100px 24px;
+      background: linear-gradient(135deg, var(--orange-light) 0%, #fff 100%);
+    }
+
+    .instructor-inner {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: 360px 1fr; gap: 64px; align-items: start;
+    }
+
+    .instructor-photo {
+      width: 100%; aspect-ratio: 3/4;
+      background: linear-gradient(135deg, var(--orange-mid), var(--orange-light));
+      border-radius: var(--radius);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px;
+      border: 2px dashed rgba(249,115,22,.3);
+      box-shadow: var(--shadow-sm);
+    }
+    .instructor-photo svg { width: 56px; height: 56px; opacity: .35; }
+    .instructor-photo p { font-size: .82rem; color: var(--text-light); }
+
+    .instructor-content .section-header { text-align: left; margin-bottom: 28px; }
+
+    .instructor-name {
+      font-size: 2rem; font-weight: 900; color: var(--text-dark);
+      margin-bottom: 4px; letter-spacing: -1px;
+    }
+    .instructor-role { font-size: 1rem; color: var(--orange); font-weight: 600; margin-bottom: 24px; }
+    .instructor-bio { font-size: .95rem; color: var(--text-mid); line-height: 1.9; margin-bottom: 32px; }
+
+    .career-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .career-list li {
+      display: flex; align-items: flex-start; gap: 12px;
+      font-size: .9rem; color: var(--text-mid); line-height: 1.6;
+    }
+    .career-list li::before {
+      content: '';
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--orange); margin-top: 7px; flex-shrink: 0;
+    }
+
+    /* ── COURSES ── */
+    #courses {
+      padding: 100px 24px;
+      background: var(--white);
+    }
+
+    .table-wrap {
+      max-width: 1100px; margin: 0 auto;
+      overflow-x: auto;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%; border-collapse: collapse;
+      font-size: .92rem;
+    }
+    thead tr {
+      background: var(--orange);
+    }
+    thead th {
+      padding: 18px 24px; text-align: left;
+      font-weight: 700; color: var(--white);
+      letter-spacing: .3px;
+    }
+    thead th:first-child { border-radius: var(--radius) 0 0 0; }
+    thead th:last-child  { border-radius: 0 var(--radius) 0 0; }
+
+    tbody tr { border-bottom: 1px solid var(--border); transition: background .2s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--orange-light); }
+
+    tbody td { padding: 18px 24px; color: var(--text-mid); line-height: 1.6; vertical-align: top; }
+
+    .badge-course {
+      display: inline-block; background: var(--orange-mid); color: var(--orange-dark);
+      font-size: .78rem; font-weight: 700; padding: 4px 10px;
+      border-radius: 999px; white-space: nowrap;
+    }
+
+    /* ── RESERVATION ── */
+    #reservation {
+      padding: 100px 24px;
+      background: linear-gradient(135deg, var(--orange) 0%, #FDBA74 100%);
+      text-align: center;
+      position: relative; overflow: hidden;
+    }
+
+    .reservation-bg {
+      position: absolute; border-radius: 50%; pointer-events: none;
+      background: rgba(255,255,255,.08);
+    }
+    .reservation-bg.b1 { width: 500px; height: 500px; top: -200px; right: -100px; }
+    .reservation-bg.b2 { width: 300px; height: 300px; bottom: -100px; left: -50px; }
+
+    .reservation-inner { max-width: 640px; margin: 0 auto; position: relative; }
+
+    .reservation-icon {
+      width: 72px; height: 72px; border-radius: 20px;
+      background: rgba(255,255,255,.2); display: flex; align-items: center;
+      justify-content: center; font-size: 2rem; margin: 0 auto 28px;
+    }
+
+    .reservation-title {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 900; color: var(--white);
+      letter-spacing: -1px; margin-bottom: 16px;
+    }
+
+    .reservation-sub {
+      font-size: 1rem; color: rgba(255,255,255,.85);
+      line-height: 1.8; margin-bottom: 40px;
+    }
+
+    .btn-white {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--white); color: var(--orange);
+      font-size: 1rem; font-weight: 800; padding: 16px 36px;
+      border-radius: 999px; text-decoration: none;
+      box-shadow: 0 8px 32px rgba(0,0,0,.15);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn-white:hover { transform: translateY(-3px); box-shadow: 0 16px 48px rgba(0,0,0,.2); }
+    .btn-white svg { width: 20px; height: 20px; }
+
+    .reservation-note {
+      margin-top: 20px; font-size: .82rem;
+      color: rgba(255,255,255,.65);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--text-dark);
+      padding: 40px 24px;
+      text-align: center;
+    }
+    .footer-inner { max-width: 1100px; margin: 0 auto; }
+    .footer-logo {
+      font-size: 1.1rem; font-weight: 700; color: var(--orange);
+      margin-bottom: 8px;
+    }
+    .footer-text { font-size: .82rem; color: #78716C; line-height: 1.8; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .hero-inner { grid-template-columns: 1fr; text-align: center; }
+      .hero-image-wrap { order: -1; }
+      .hero-buttons { justify-content: center; }
+      .hero-placeholder { max-width: 320px; }
+      .cards-grid { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; }
+      .instructor-inner { grid-template-columns: 1fr; }
+      .instructor-photo { max-width: 280px; margin: 0 auto; aspect-ratio: 1; }
+      .instructor-content .section-header { text-align: center; }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .nav-cta { display: none; }
+      .cards-grid { grid-template-columns: 1fr; }
+      thead th, tbody td { padding: 14px 16px; font-size: .85rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ NAV ══ -->
+<nav id="mainNav">
+  <div class="nav-inner">
+    <a href="#" class="logo">
+      <span class="logo-dot"></span>sinina 디미고 입시
+    </a>
+    <ul class="nav-links">
+      <li><a href="#strengths">소개</a></li>
+      <li><a href="#instructor">강사 소개</a></li>
+      <li><a href="#courses">수업 안내</a></li>
+      <li><a href="#reservation" class="nav-cta">예약하기</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-label="메뉴 열기">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#strengths"  onclick="closeMobile()">소개</a>
+  <a href="#instructor" onclick="closeMobile()">강사 소개</a>
+  <a href="#courses"    onclick="closeMobile()">수업 안내</a>
+  <a href="#reservation" onclick="closeMobile()">예약하기 →</a>
+</div>
+
+<!-- ══ HERO ══ -->
+<section id="hero">
+  <div class="hero-bg-circle c1"></div>
+  <div class="hero-bg-circle c2"></div>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-badge reveal">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <circle cx="6" cy="6" r="5" stroke="#F97316" stroke-width="2"/>
+          <circle cx="6" cy="6" r="2" fill="#F97316"/>
+        </svg>
+        디미고 전문 입시 코칭
+      </div>
+      <h1 class="hero-title reveal reveal-delay-1">
+        sinina의<br><span>디미고 입시</span><br>가이더
+      </h1>
+      <p class="hero-sub reveal reveal-delay-2">
+        디미고, 제대로 준비하셨나요?<br>
+        입시부터 논술, 국어 내신까지<br>체계적인 1:1 맞춤 코칭
+      </p>
+      <div class="hero-buttons reveal reveal-delay-3">
+        <a href="#reservation" class="btn-primary">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path d="M8 7V3M16 7V3M3 11h18M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+          지금 예약하기
+        </a>
+        <a href="#courses" class="btn-secondary">수업 안내 보기</a>
+      </div>
+    </div>
+    <div class="hero-image-wrap reveal reveal-delay-2">
+      <div class="hero-placeholder">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="48" height="48" rx="8" stroke="#F97316" stroke-width="2"/>
+          <circle cx="24" cy="26" r="6" stroke="#F97316" stroke-width="2"/>
+          <path d="M8 48l14-14 8 8 10-12 16 18" stroke="#F97316" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+        <p>강사 대표 이미지 (추후 교체)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ STRENGTHS ══ -->
+<section id="strengths">
+  <div class="section-header reveal">
+    <span class="section-label">Why sinina</span>
+    <h2 class="section-title">sinina와 함께하면<br>달라지는 세 가지</h2>
+    <p class="section-desc">입시의 모든 과정을 함께 설계합니다.</p>
+  </div>
+  <div class="cards-grid">
+    <div class="card reveal reveal-delay-1">
+      <div class="card-icon">🎯</div>
+      <h3 class="card-title">디미고 입시 전략</h3>
+      <p class="card-desc">디미고 입시의 흐름을 꿰뚫는 맞춤형 전략 수립. 서류·면접·포트폴리오 전 과정을 단계별로 코칭합니다.</p>
+    </div>
+    <div class="card reveal reveal-delay-2">
+      <div class="card-icon">✍️</div>
+      <h3 class="card-title">논술 지도</h3>
+      <p class="card-desc">주제 파악부터 논리 구성, 표현까지. 실전 첨삭과 반복 훈련으로 단기간에 실력을 끌어올립니다.</p>
+    </div>
+    <div class="card reveal reveal-delay-3">
+      <div class="card-icon">📚</div>
+      <h3 class="card-title">국어 내신 관리</h3>
+      <p class="card-desc">내신 고득점을 위한 체계적인 학습 계획. 학교별 출제 경향 분석과 시험 대비로 안정적인 성적을 만듭니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ INSTRUCTOR ══ -->
+<section id="instructor">
+  <div class="instructor-inner">
+    <div class="reveal">
+      <div class="instructor-photo">
+        <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="28" cy="20" r="10" stroke="#F97316" stroke-width="2"/>
+          <path d="M8 50c0-11.046 8.954-20 20-20s20 8.954 20 20" stroke="#F97316" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <p>강사 사진 (추후 교체)</p>
+      </div>
+    </div>
+    <div class="instructor-content reveal reveal-delay-1">
+      <div class="section-header">
+        <span class="section-label">Instructor</span>
+      </div>
+      <p class="instructor-name">sinina</p>
+      <p class="instructor-role">디미고 입시 전문 코치 · 국어 강사</p>
+      <p class="instructor-bio">
+        디미고 입시의 모든 것을 알고 있는 전문 코치입니다.
+        다년간의 현장 경험을 바탕으로 학생 한 명 한 명에게
+        최적화된 입시 전략과 학습법을 제시합니다.
+        단순한 지식 전달이 아닌, 함께 고민하고 성장하는
+        코칭 철학을 가지고 있습니다.
+      </p>
+      <ul class="career-list">
+        <li>디미고(한국디지털미디어고등학교) 입시 전문 지도 다년 경력</li>
+        <li>중등·고등 국어 내신 지도 전문</li>
+        <li>논술 및 자기소개서 첨삭 지도</li>
+        <li>포트폴리오 제작 및 면접 코칭</li>
+        <li>다수의 디미고 합격생 배출</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══ COURSES ══ -->
+<section id="courses">
+  <div class="section-header reveal" style="max-width:1100px;margin-left:auto;margin-right:auto;">
+    <span class="section-label">Curriculum</span>
+    <h2 class="section-title">수업 안내</h2>
+    <p class="section-desc">목표와 상황에 맞는 수업을 선택하세요.</p>
+  </div>
+  <div class="table-wrap reveal">
+    <table>
+      <thead>
+        <tr>
+          <th>수업 구분</th>
+          <th>대상</th>
+          <th>주요 내용</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge-course">디미고 입시 종합반</span></td>
+          <td>디미고 진학을 목표로 하는 중학생</td>
+          <td>입시 전형 분석 · 서류 작성 · 포트폴리오 제작 · 면접 대비 전 과정 코칭</td>
+        </tr>
+        <tr>
+          <td><span class="badge-course">논술 집중반</span></td>
+          <td>논술 실력 향상이 필요한 중·고등학생</td>
+          <td>논제 파악 훈련 · 논리 구성법 · 실전 글쓰기 · 1:1 첨삭 지도</td>
+        </tr>
+        <tr>
+          <td><span class="badge-course">국어 내신반</span></td>
+          <td>내신 성적 관리가 필요한 중·고등학생</td>
+          <td>학교별 출제 경향 분석 · 단원별 핵심 정리 · 기출 문제 풀이 · 시험 직전 대비</td>
+        </tr>
+        <tr>
+          <td><span class="badge-course">자기소개서 클리닉</span></td>
+          <td>자소서 작성이 필요한 모든 학생</td>
+          <td>방향 설정 · 스토리 구성 · 문장 교정 · 최종 완성까지 1:1 집중 관리</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══ RESERVATION ══ -->
+<section id="reservation">
+  <div class="reservation-bg b1"></div>
+  <div class="reservation-bg b2"></div>
+  <div class="reservation-inner reveal">
+    <div class="reservation-icon">📅</div>
+    <h2 class="reservation-title">지금 바로 상담 예약하기</h2>
+    <p class="reservation-sub">
+      디미고 입시, 혼자 고민하지 마세요.<br>
+      네이버 예약을 통해 간편하게 상담을 신청하고<br>
+      sinina와 함께 합격의 길을 시작하세요.
+    </p>
+    <a href="#" class="btn-white">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M8 7V3M16 7V3M3 11h18M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+      </svg>
+      네이버 예약하기
+    </a>
+    <p class="reservation-note">버튼 클릭 시 네이버 예약 페이지로 이동합니다</p>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="footer-inner">
+    <p class="footer-logo">sinina의 디미고 입시 가이더</p>
+    <p class="footer-text">
+      © 2025 sinina. All rights reserved.<br>
+      본 사이트의 모든 콘텐츠는 저작권법의 보호를 받습니다.
+    </p>
+  </div>
+</footer>
+
+<script>
+  // ── Navbar scroll ──
+  const nav = document.getElementById('mainNav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 20);
+  });
+
+  // ── Hamburger ──
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+  });
+  function closeMobile() {
+    hamburger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+  }
+
+  // ── Scroll Reveal ──
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
